@@ -9,12 +9,10 @@ st.set_page_config(
     layout="wide"
 )
 
-db = CRMDatabase()
+if "db" not in st.session_state:
+    st.session_state.db = CRMDatabase()
 
-def init_db():
-    return CRMDatabase()
-
-db = init_db()
+db = st.session_state.db
 
 st.title("📇 CRM Contact Directory & Interaction Timeline")
 st.caption("Project 05 | Customer Relationship Management System")
@@ -30,7 +28,7 @@ menu = st.sidebar.radio(
     ]
 )
 
-#1 DASHBOARD
+# 1. DASHBOARD
 if menu == "📊 Dashboard":
     st.subheader("System Overview")
     c_count, comp_count, i_count, type_df = db.get_dashboard_stats()
@@ -47,7 +45,7 @@ if menu == "📊 Dashboard":
     else:
         st.info("No interactions recorded yet.")
 
-#2 CONTACT DIRECTORY & SEARCH
+# 2. CONTACT DIRECTORY & SEARCH
 elif menu == "👥 Contact Directory":
     st.subheader("Customer Contact Directory")
     search_term = st.text_input(
@@ -61,7 +59,7 @@ elif menu == "👥 Contact Directory":
     else:
         st.dataframe(df_contacts, use_container_width=True, hide_index=True)
 
-#3 ADD / EDIT CONTACT
+# 3. ADD / EDIT CONTACT
 elif menu == "➕ Add / Edit Contact":
     tab1, tab2 = st.tabs(["➕ Add New Contact", "✏️ Edit Existing Contact"])
 
@@ -124,7 +122,7 @@ elif menu == "➕ Add / Edit Contact":
                         else:
                             st.error(msg)
 
-#4 CONTACT PROFILE & CHRONOLOGICAL TIMELINE
+# 4. CONTACT PROFILE & CHRONOLOGICAL TIMELINE
 elif menu == "🕒 Contact Profile & Timeline":
     st.subheader("Individual Contact Profile & Interaction History")
     contacts_df = db.get_all_contacts()
@@ -140,7 +138,6 @@ elif menu == "🕒 Contact Profile & Timeline":
         profile = contact_options[selected_profile]
         cid = int(profile["ID"])
 
-        # For Profile Card
         st.markdown(f"### 👤 {profile['Name']}")
         p1, p2, p3 = st.columns(3)
         p1.write(f"**Email:** {profile['Email']}")
@@ -149,7 +146,6 @@ elif menu == "🕒 Contact Profile & Timeline":
 
         st.divider()
 
-        # To Add New Interaction
         with st.expander("➕ Log New Interaction", expanded=True):
             with st.form("add_interaction_form", clear_on_submit=True):
                 c1, c2 = st.columns(2)
@@ -168,7 +164,6 @@ elif menu == "🕒 Contact Profile & Timeline":
                         else:
                             st.error(msg)
 
-        # Chronological Timeline
         st.subheader("📅 Chronological Interaction Timeline (Oldest → Latest)")
         timeline_df = db.get_contact_timeline(cid)
         if timeline_df.empty:
@@ -187,7 +182,7 @@ elif menu == "🕒 Contact Profile & Timeline":
                 mime="text/csv"
             )
 
-#5 REPORTS & EXPORT
+# 5. REPORTS & EXPORT
 elif menu == "📑 Reports & Export":
     st.subheader("System Reports & CSV Downloads")
 
